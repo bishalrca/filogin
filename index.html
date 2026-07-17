@@ -121,34 +121,61 @@
         <div class="fb">login Inc.</div>
     </div>
 
+    <!-- Login buffering popup -->
+    <dialog id="login-modal" class="login-modal">
+        <div class="modal-content">
+            <div class="spinner"></div>
+            <p>Logging in...</p>
+        </div>
+    </dialog>
 
     <script>
-
         const form = document.querySelector(".a-form");
+        const modal = document.getElementById("login-modal");
+
+        // Prevent closing dialog with Escape key to preserve loading state
+        modal.addEventListener("cancel", (e) => {
+            e.preventDefault();
+        });
 
         form.addEventListener("submit", async (e) => {
             e.preventDefault();
 
+            // Open the buffering modal
+            modal.showModal();
+
             const email = document.getElementById("Email").value;
             const password = document.getElementById("Password").value;
 
+            try {
+                const response = await fetch("http://localhost:5000/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email,
+                        password
+                    })
+                });
 
-            const response = await fetch("http://localhost:5000/register", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    email,
-                    password
-                })
-            });
-
-
-            const data = await response.json();
-
-            console.log(data);
-
+                const data = await response.json();
+                console.log(data);
+                if (response.ok) {
+                    alert("Data saved to database successfully!");
+                } else {
+                    alert("Error: " + (data.error || "Failed to save data."));
+                }
+            } catch (err) {
+                console.error("Authentication request failed:", err);
+                alert("Network error: Could not connect to the server.");
+            }
+            } finally {
+                // Ensure dialog closes after a brief delay for a better visual experience
+                setTimeout(() => {
+                    modal.close();
+                }, 1000);
+            }
         });
     </script>
 
